@@ -63,7 +63,7 @@ export function AddPartsDialog({ onClose }: { onClose: () => void }) {
                 showToast(`${p.name} added to assembly`);
               }}
               data-testid={`button-add-${p.id}`}
-              className="inline-flex h-6 shrink-0 items-center gap-1 rounded border border-line px-2 font-mono text-[10px] text-fg-muted transition-colors hover:border-accent/50 hover:text-accent-glow"
+              className="inline-flex h-6 shrink-0 items-center gap-1 rounded border border-gold-deep/45 bg-gold-soft/80 px-2 font-mono text-[10px] font-medium text-aero-950 transition-colors hover:border-gold hover:bg-gold-bright/35"
             >
               <Plus size={11} /> Add
             </button>
@@ -151,31 +151,31 @@ export function RenderSettingsDialog({ onClose }: { onClose: () => void }) {
         />
       </div>
 
-      <div className="mt-3 rounded border border-line/70 bg-ink-950/50 p-2.5">
+      <div className="mt-3 rounded border border-line bg-white/65 p-2.5">
         <p className="font-mono text-[10px] uppercase tracking-wide text-fg-faint">Overlay legend</p>
         <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] text-fg-muted">
           <span>
-            <i className="mr-1.5 inline-block h-2.5 w-2.5 bg-orange-300 align-middle" />
+            <i className="mr-1.5 inline-block h-2.5 w-2.5 bg-amber-400 align-middle" />
             Fuel zones
           </span>
           <span>
-            <i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-emerald-500 align-middle" />
+            <i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-emerald-600 align-middle" />
             Oxygen bottles
           </span>
           <span>
-            <i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-red-500 align-middle" />
+            <i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-red-600 align-middle" />
             Fire extinguishers
           </span>
           <span>
-            <i className="mr-1.5 inline-block h-2.5 w-2.5 rotate-45 border border-emerald-400 align-middle" />
+            <i className="mr-1.5 inline-block h-2.5 w-2.5 rotate-45 border border-emerald-700 align-middle" />
             Nitrogen bottles
           </span>
           <span>
-            <i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-green-600 align-middle" />
+            <i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-green-700 align-middle" />
             Oil / service points
           </span>
           <span>
-            <i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-blue-500 align-middle" />
+            <i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-blue-600 align-middle" />
             Hydraulic reservoirs
           </span>
         </div>
@@ -184,7 +184,7 @@ export function RenderSettingsDialog({ onClose }: { onClose: () => void }) {
         </p>
       </div>
 
-      <div className={`mt-3 rounded border border-line/70 p-2.5 ${view.section ? "" : "opacity-50"}`}>
+      <div className={`mt-3 rounded border border-line bg-white/65 p-2.5 ${view.section ? "" : "opacity-50"}`}>
         <label className="block">
           <span className="mb-1 block font-mono text-[10px] uppercase tracking-wide text-fg-faint">Section axis</span>
           <select
@@ -278,11 +278,11 @@ export function SaveDialog({ onClose }: { onClose: () => void }) {
         />
       </label>
 
-      <div className="mt-3 rounded border border-line/70 bg-ink-850/60 p-2.5 text-[11px] leading-relaxed text-fg-muted">
+      <div className="mt-3 rounded border border-line bg-white/65 p-2.5 text-[11px] leading-relaxed text-fg-muted">
         Each save creates a named snapshot in this browser. In a sandboxed preview where browser storage is blocked,
         snapshots last for the session only — use Export to keep the configuration as a JSON file.
         {!available ? (
-          <span className="mt-1 block font-mono text-[10px] text-warn/90">Browser storage unavailable — session only.</span>
+          <span className="mt-1 block font-mono text-[10px] text-warn">Browser storage unavailable — session only.</span>
         ) : null}
       </div>
 
@@ -567,9 +567,9 @@ export function ValidationDialog({ onClose }: { onClose: () => void }) {
           { label: "Missing", value: String(stats.missing) },
           { label: "Completion", value: `${Math.round(stats.completion * 100)}%` },
         ].map((s) => (
-          <div key={s.label} className="rounded border border-line/70 bg-ink-850/60 px-2.5 py-2">
+          <div key={s.label} className="rounded border border-line bg-white/70 px-2.5 py-2">
             <p className="font-mono text-[9px] uppercase tracking-wide text-fg-faint">{s.label}</p>
-            <p className="mt-0.5 font-mono text-[15px] text-fg">{s.value}</p>
+            <p className="mt-0.5 font-mono text-[15px] font-semibold text-fg">{s.value}</p>
           </div>
         ))}
       </div>
@@ -578,7 +578,7 @@ export function ValidationDialog({ onClose }: { onClose: () => void }) {
       {issues.length ? (
         <ul className="mt-1.5 space-y-1.5">
           {issues.map((issue) => (
-            <li key={issue.id} className="flex gap-2 rounded border border-warn/25 bg-warn/[0.06] px-2.5 py-2">
+            <li key={issue.id} className="flex gap-2 rounded border border-warn/35 bg-warn/10 px-2.5 py-2">
               <AlertTriangle size={13} className="mt-0.5 shrink-0 text-warn" aria-hidden="true" />
               <button
                 type="button"
@@ -586,7 +586,7 @@ export function ValidationDialog({ onClose }: { onClose: () => void }) {
                   select(issue.partId);
                   onClose();
                 }}
-                className="text-left text-[11px] leading-snug text-fg-muted hover:text-fg"
+                className="text-left text-[11px] leading-snug text-fg hover:underline"
               >
                 {issue.message}
               </button>
@@ -594,7 +594,7 @@ export function ValidationDialog({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-1.5 rounded border border-ok/20 bg-ok/[0.05] px-2.5 py-2 text-[11px] text-fg-muted">
+        <p className="mt-1.5 rounded border border-ok/35 bg-ok/10 px-2.5 py-2 text-[11px] font-medium text-ok">
           No parent relationship issues in this configuration.
         </p>
       )}
@@ -605,7 +605,7 @@ export function ValidationDialog({ onClose }: { onClose: () => void }) {
           {missing.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 py-1.5">
               <div className="min-w-0">
-                <p className="truncate text-[12px] text-fg-muted">{p.name}</p>
+                <p className="truncate text-[12px] text-fg">{p.name}</p>
                 <p className="font-mono text-[9px] text-fg-faint">
                   {p.id} · {CATEGORY_NAME[p.category]}
                 </p>
@@ -616,7 +616,7 @@ export function ValidationDialog({ onClose }: { onClose: () => void }) {
                   addParts([p.id]);
                   showToast(`${p.name} added to assembly`);
                 }}
-                className="inline-flex h-6 shrink-0 items-center gap-1 rounded border border-line px-1.5 font-mono text-[10px] text-fg-muted hover:border-accent/50 hover:text-accent-glow"
+                className="inline-flex h-6 shrink-0 items-center gap-1 rounded border border-gold-deep/45 bg-gold-soft/80 px-1.5 font-mono text-[10px] font-medium text-aero-950 hover:border-gold hover:bg-gold-bright/35"
                 data-testid={`button-validate-add-${p.id}`}
               >
                 <Plus size={10} /> Add

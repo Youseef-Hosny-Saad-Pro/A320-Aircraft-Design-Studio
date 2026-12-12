@@ -38,13 +38,13 @@ interface FusePoint {
 }
 
 const FUSE_PROFILE: FusePoint[] = [
-  { z: -18.8, r: 0.015, cy: 0.0 },
-  { z: -18.55, r: 0.38, cy: 0.0 },
-  { z: -18.2, r: 0.72, cy: 0.0 },
-  { z: -17.8, r: 1.02, cy: 0.0 },
-  { z: -17.2, r: 1.36, cy: 0.0 },
-  { z: -16.6, r: 1.62, cy: 0.0 },
-  { z: -16.0, r: 1.8, cy: 0.0 },
+  { z: -18.8, r: 0.015, cy: -0.44 },
+  { z: -18.55, r: 0.36, cy: -0.40 },
+  { z: -18.2, r: 0.68, cy: -0.35 },
+  { z: -17.8, r: 0.98, cy: -0.29 },
+  { z: -17.2, r: 1.32, cy: -0.20 },
+  { z: -16.6, r: 1.58, cy: -0.11 },
+  { z: -16.0, r: 1.77, cy: -0.04 },
   { z: -15.0, r: 1.94, cy: 0.0 },
   { z: -13.2, r: A320_ENVELOPE.fuselageMaxRadius, cy: 0.0 },
   { z: -5.0, r: A320_ENVELOPE.fuselageMaxRadius, cy: 0.0 },
@@ -186,6 +186,86 @@ export function fuselagePatch(
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
+}
+
+export interface FuselageQuad {
+  bl: [number, number]; // [z, angleRad]
+  br: [number, number];
+  tr: [number, number];
+  tl: [number, number];
+}
+
+/** A curved quad defined in (z, angle) space that conforms to the fuselage OML. */
+export function fuselageQuadPatch(
+  quad: FuselageQuad,
+  side: 1 | -1,
+  offset = 0.02,
+  nu = 4,
+  nv = 4,
+): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const uvs: number[] = [];
+  const idx: number[] = [];
+  for (let i = 0; i <= nu; i++) {
+    const u = i / nu;
+    for (let j = 0; j <= nv; j++) {
+      const v = j / nv;
+      const zBot = quad.bl[0] + (quad.br[0] - quad.bl[0]) * u;
+      const zTop = quad.tl[0] + (quad.tr[0] - quad.tl[0]) * u;
+      const aBot = quad.bl[1] + (quad.br[1] - quad.bl[1]) * u;
+      const aTop = quad.tl[1] + (quad.tr[1] - quad.tl[1]) * u;
+      const z = zBot + (zTop - zBot) * v;
+      const raw = aBot + (aTop - aBot) * v;
+      const { r, cy } = fuselageAt(z);
+      const a = side === 1 ? raw : Math.PI - raw;
+      const rr = r + offset;
+      pos.push(rr * Math.cos(a), cy + rr * A320_ENVELOPE.fuselageYScale * Math.sin(a), z);
+      uvs.push(v, u);
+    }
+  }
+  const stride = nv + 1;
+  for (let i = 0; i < nu; i++) {
+    for (let j = 0; j < nv; j++) {
+      const a = i * stride + j;
+      const b = a + 1;
+      const c = a + stride;
+      const d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Four perimeter frame strips around a fuselageQuadPatch. */
+export function fuselageQuadBorder(
+  quad: FuselageQuad,
+  side: 1 | -1,
+  dz = 0.032,
+  da = 0.022,
+  offset = 0.026,
+): THREE.BufferGeometry {
+  const lerp2 = (p: [number, number], q: [number, number], t: number): [number, number] => [
+    p[0] + (q[0] - p[0]) * t,
+    p[1] + (q[1] - p[1]) * t,
+  ];
+  const shift = (p: [number, number], oz: number, oa: number): [number, number] => [p[0] + oz, p[1] + oa];
+  const edges: FuselageQuad[] = [
+    // bottom sill
+    { bl: shift(quad.bl, -dz * 0.4, -da * 0.5), br: shift(quad.br, dz * 0.4, -da * 0.5), tr: shift(quad.br, dz * 0.4, da * 0.5), tl: shift(quad.bl, -dz * 0.4, da * 0.5) },
+    // top eyebrow
+    { bl: shift(quad.tl, -dz * 0.4, -da * 0.5), br: shift(quad.tr, dz * 0.4, -da * 0.5), tr: shift(quad.tr, dz * 0.4, da * 0.5), tl: shift(quad.tl, -dz * 0.4, da * 0.5) },
+    // forward pillar
+    { bl: shift(quad.bl, -dz * 0.5, -da * 0.2), br: shift(quad.bl, dz * 0.5, -da * 0.2), tr: shift(quad.tl, dz * 0.5, da * 0.2), tl: shift(quad.tl, -dz * 0.5, da * 0.2) },
+    // aft pillar
+    { bl: shift(quad.br, -dz * 0.5, -da * 0.2), br: shift(quad.br, dz * 0.5, -da * 0.2), tr: shift(quad.tr, dz * 0.5, da * 0.2), tl: shift(quad.tr, -dz * 0.5, da * 0.2) },
+  ];
+  void lerp2;
+  return merge(edges.map((e) => fuselageQuadPatch(e, side, offset, 3, 1)));
 }
 
 /* ------------------------------------------------------------------ */

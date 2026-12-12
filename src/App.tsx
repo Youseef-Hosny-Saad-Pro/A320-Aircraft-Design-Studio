@@ -110,18 +110,18 @@ export default function App() {
             tabIndex={-1}
           />
           <aside
-            className={`absolute top-0 h-full border-line bg-ink-900 shadow-2xl ${
+            className={`panel-silver absolute top-0 h-full border-line shadow-2xl ${
               mobilePanel === "tree" ? "left-0 w-[88vw] max-w-[340px] border-r" : "right-0 w-[90vw] max-w-[380px] border-l"
             }`}
             aria-label={mobilePanel === "tree" ? "Aircraft components" : "Component properties"}
           >
-            <div className="flex h-9 items-center gap-1 border-b border-line px-2">
+            <div className="menu-bar-blue flex h-9 items-center gap-1 border-b px-2">
               <button
                 type="button"
                 onClick={() => setMobilePanel("tree")}
                 aria-pressed={mobilePanel === "tree"}
                 className={`rounded px-2 py-1 font-mono text-[10px] uppercase tracking-wide ${
-                  mobilePanel === "tree" ? "bg-accent/15 text-accent-glow" : "text-fg-muted hover:text-fg"
+                  mobilePanel === "tree" ? "border border-gold-bright/60 bg-gold-bright/20 text-gold-soft" : "text-slate-200 hover:text-white"
                 }`}
               >
                 Components
@@ -131,7 +131,7 @@ export default function App() {
                 onClick={() => setMobilePanel("props")}
                 aria-pressed={mobilePanel === "props"}
                 className={`rounded px-2 py-1 font-mono text-[10px] uppercase tracking-wide ${
-                  mobilePanel === "props" ? "bg-accent/15 text-accent-glow" : "text-fg-muted hover:text-fg"
+                  mobilePanel === "props" ? "border border-gold-bright/60 bg-gold-bright/20 text-gold-soft" : "text-slate-200 hover:text-white"
                 }`}
               >
                 Properties
@@ -140,7 +140,7 @@ export default function App() {
                 type="button"
                 onClick={() => setMobilePanel(null)}
                 aria-label="Close panel"
-                className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded text-fg-muted hover:bg-white/[0.05] hover:text-fg"
+                className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded text-slate-200 hover:bg-white/10 hover:text-white"
               >
                 <X size={14} />
               </button>

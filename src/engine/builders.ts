@@ -6,7 +6,10 @@ import {
   box,
   cylinder,
   disc,
+  fuselageAt,
   fuselagePatch,
+  fuselageQuadBorder,
+  fuselageQuadPatch,
   fuselageSection,
   liftingSurface,
   merge,
@@ -16,6 +19,7 @@ import {
   tubeCurve,
   wingPlanform,
   wingSections,
+  type FuselageQuad,
   type SurfSection,
 } from "./geometry";
 import { A320_ENVELOPE } from "../data/a320Reference";
@@ -36,25 +40,58 @@ add("center_fuselage", () => fuselageSection(-5.0, 5.5));
 add("aft_fuselage", () => fuselageSection(5.5, 14.0));
 add("tail_cone", () => fuselageSection(14.0, A320_ENVELOPE.tailTipZ));
 
-/** Six separated flight-deck glazing panes, defined in fuselage angle space. */
-const WINDSHIELD_PANES: Array<{ z0: number; z1: number; a0: number; a1: number }> = [
-  { z0: -16.68, z1: -16.16, a0: 1.04, a1: 1.38 },
-  { z0: -16.72, z1: -16.10, a0: 0.63, a1: 0.98 },
-  { z0: -16.02, z1: -15.36, a0: 0.58, a1: 1.12 },
+/**
+ * Six separated Airbus A320 flight-deck glazing panes (4-4-0 p.2–3, 2-7-0 p.4/15):
+ * 1. Front windshield (swept back from center V-post to A-pillar)
+ * 2. Sliding side window (stepped lower sill, A-pillar to B-pillar)
+ * 3. Fixed aft side window (angled rear sill tapering ahead of Door 1)
+ */
+const WINDSHIELD_QUADS: FuselageQuad[] = [
+  // Front windshield
+  {
+    bl: [-17.75, 1.42],
+    br: [-16.72, 0.54],
+    tr: [-16.22, 0.87],
+    tl: [-16.82, 1.45],
+  },
+  // Sliding side window
+  {
+    bl: [-16.66, 0.54],
+    br: [-15.64, 0.39],
+    tr: [-15.58, 0.78],
+    tl: [-16.16, 0.87],
+  },
+  // Fixed aft window
+  {
+    bl: [-15.52, 0.39],
+    br: [-14.78, 0.45],
+    tr: [-14.98, 0.69],
+    tl: [-15.46, 0.78],
+  },
 ];
 
 add("windshield", () => {
   const parts: THREE.BufferGeometry[] = [];
-  for (const pane of WINDSHIELD_PANES) {
+  for (const quad of WINDSHIELD_QUADS) {
     for (const side of [1, -1] as const) {
-      parts.push(fuselagePatch(pane.z0, pane.z1, side, pane.a0, pane.a1, 0.022, 2, 2));
+      parts.push(fuselageQuadPatch(quad, side, 0.021, 4, 3));
     }
   }
   return merge(parts);
 });
 
-const PAX_DOOR_WIDTH = 0.95;
-const CARGO_DOOR_WIDTH = 1.35;
+const PAX_DOOR_WIDTH = A320_ENVELOPE.paxDoorWidth; // 0.81 m (2-7-0 p.4, p.6)
+const PAX_DOOR_A0 = -0.0145; // sill 0.03 m below fuselage CL
+const PAX_DOOR_A1 = 0.92; // 1.85 m vertical/chord aperture height
+const OVERWING_EXIT_WIDTH = A320_ENVELOPE.overwingExitWidth; // 0.50 m (2-7-0 p.5)
+const OVERWING_A0 = 0.229; // sill +0.50 m above cabin floor
+const OVERWING_A1 = 0.675; // 0.90 m aperture height
+const CARGO_DOOR_WIDTH = A320_ENVELOPE.cargoDoorWidth; // 1.82 m (2-7-0 p.7, p.9)
+const CARGO_DOOR_A0 = -0.91;
+const CARGO_DOOR_A1 = -0.22;
+const BULK_CARGO_DOOR_WIDTH = A320_ENVELOPE.cargoDoorBulkWidth; // 0.95 m (2-7-0 p.10)
+const BULK_CARGO_A0 = -0.76;
+const BULK_CARGO_A1 = -0.26;
 
 add("cabin_windows", () => {
   const geoms: THREE.BufferGeometry[] = [];
@@ -66,40 +103,71 @@ add("cabin_windows", () => {
       geoms.push(fuselagePatch(z, z + 0.3, side, 0.14, 0.29, 0.018, 1, 1));
     }
   }
+  // Observation porthole panes on passenger doors (1L/1R, 4L/4R) & overwing exits
+  for (const side of [1, -1] as const) {
+    for (const centreZ of [A320_ENVELOPE.paxDoorFwdZ, A320_ENVELOPE.paxDoorAftZ]) {
+      geoms.push(fuselagePatch(centreZ - 0.08, centreZ + 0.08, side, 0.52, 0.68, 0.023, 1, 2));
+    }
+    for (const centreZ of [A320_ENVELOPE.overwingExitFwdZ, A320_ENVELOPE.overwingExitAftZ]) {
+      geoms.push(fuselagePatch(centreZ - 0.07, centreZ + 0.07, side, 0.44, 0.56, 0.023, 1, 2));
+    }
+  }
   return merge(geoms);
 });
 
 const paxDoor = (side: 1 | -1, centreZ: number) =>
-  fuselagePatch(
-    centreZ - PAX_DOOR_WIDTH / 2,
-    centreZ + PAX_DOOR_WIDTH / 2,
-    side,
-    -0.22,
-    0.92,
-    0.016,
-    3,
-    4,
-  );
+  merge([
+    fuselagePatch(
+      centreZ - PAX_DOOR_WIDTH / 2,
+      centreZ + PAX_DOOR_WIDTH / 2,
+      side,
+      PAX_DOOR_A0,
+      PAX_DOOR_A1,
+      0.016,
+      3,
+      4,
+    ),
+    // Door viewport bezel and external handle recess strip
+    fuselagePatch(centreZ - 0.105, centreZ + 0.105, side, 0.50, 0.70, 0.020, 2, 2),
+    fuselagePatch(centreZ - 0.11, centreZ + 0.11, side, 0.33, 0.37, 0.021, 2, 1),
+  ]);
 
 add("pax_door_fwd_l", () => paxDoor(-1, A320_ENVELOPE.paxDoorFwdZ));
 add("pax_door_fwd_r", () => paxDoor(1, A320_ENVELOPE.paxDoorFwdZ));
 add("pax_door_aft_l", () => paxDoor(-1, A320_ENVELOPE.paxDoorAftZ));
 add("pax_door_aft_r", () => paxDoor(1, A320_ENVELOPE.paxDoorAftZ));
 
-const cargoDoor = (centreZ: number) => {
-  const z0 = centreZ - CARGO_DOOR_WIDTH / 2;
-  const z1 = centreZ + CARGO_DOOR_WIDTH / 2;
-  // A320 forward and aft lower-deck cargo doors are on the right-hand side.
-  return fuselagePatch(z0, z1, 1, -0.78, -0.32, 0.014, 3, 2);
+const cargoDoor = (centreZ: number, width: number, a0: number, a1: number) => {
+  const z0 = centreZ - width / 2;
+  const z1 = centreZ + width / 2;
+  // A320 forward, aft and bulk lower-deck cargo doors are on the right-hand side.
+  return merge([
+    fuselagePatch(z0, z1, 1, a0, a1, 0.015, 4, 3),
+    // Lower sill latch/handle fairing bar
+    fuselagePatch(centreZ - width * 0.16, centreZ + width * 0.16, 1, a0 + 0.05, a0 + 0.10, 0.021, 2, 1),
+  ]);
 };
-add("cargo_door_fwd", () => cargoDoor(A320_ENVELOPE.cargoDoorFwdZ));
-add("cargo_door_aft", () => cargoDoor(A320_ENVELOPE.cargoDoorAftZ));
+add("cargo_door_fwd", () => cargoDoor(A320_ENVELOPE.cargoDoorFwdZ, CARGO_DOOR_WIDTH, CARGO_DOOR_A0, CARGO_DOOR_A1));
+add("cargo_door_aft", () => cargoDoor(A320_ENVELOPE.cargoDoorAftZ, CARGO_DOOR_WIDTH, CARGO_DOOR_A0, CARGO_DOOR_A1));
+add("cargo_door_bulk", () => cargoDoor(A320_ENVELOPE.cargoDoorBulkZ, BULK_CARGO_DOOR_WIDTH, BULK_CARGO_A0, BULK_CARGO_A1));
 
 add("emergency_exits", () =>
   merge(
     [A320_ENVELOPE.overwingExitFwdZ, A320_ENVELOPE.overwingExitAftZ].flatMap((centreZ) =>
       ([1, -1] as const).map((side) =>
-        fuselagePatch(centreZ - 0.32, centreZ + 0.32, side, -0.12, 0.58, 0.017, 2, 2),
+        merge([
+          fuselagePatch(
+            centreZ - OVERWING_EXIT_WIDTH / 2,
+            centreZ + OVERWING_EXIT_WIDTH / 2,
+            side,
+            OVERWING_A0,
+            OVERWING_A1,
+            0.017,
+            2,
+            3,
+          ),
+          fuselagePatch(centreZ - 0.09, centreZ + 0.09, side, 0.42, 0.58, 0.020, 1, 2),
+        ]),
       ),
     ),
   ),
@@ -114,10 +182,10 @@ add("skin_panel_joints", () => {
     geoms.push(fuselagePatch(-12.7, 12.0, 1, a, a + 0.012, 0.011, 26, 1));
   }
   const doorOutline = (side: 1 | -1, z0: number, z1: number, a0: number, a1: number) => {
-    geoms.push(fuselagePatch(z0, z0 + 0.032, side, a0, a1, 0.013, 1, 7));
-    geoms.push(fuselagePatch(z1 - 0.032, z1, side, a0, a1, 0.013, 1, 7));
-    geoms.push(fuselagePatch(z0, z1, side, a0, a0 + 0.02, 0.013, 7, 1));
-    geoms.push(fuselagePatch(z0, z1, side, a1 - 0.02, a1, 0.013, 7, 1));
+    geoms.push(fuselagePatch(z0, z0 + 0.032, side, a0, a1, 0.018, 1, 7));
+    geoms.push(fuselagePatch(z1 - 0.032, z1, side, a0, a1, 0.018, 1, 7));
+    geoms.push(fuselagePatch(z0, z1, side, a0, a0 + 0.02, 0.018, 7, 1));
+    geoms.push(fuselagePatch(z0, z1, side, a1 - 0.02, a1, 0.018, 7, 1));
   };
   for (const side of [1, -1] as const) {
     for (const centreZ of [A320_ENVELOPE.paxDoorFwdZ, A320_ENVELOPE.paxDoorAftZ]) {
@@ -125,21 +193,46 @@ add("skin_panel_joints", () => {
         side,
         centreZ - PAX_DOOR_WIDTH / 2,
         centreZ + PAX_DOOR_WIDTH / 2,
-        -0.22,
-        0.92,
+        PAX_DOOR_A0,
+        PAX_DOOR_A1,
       );
     }
     for (const centreZ of [A320_ENVELOPE.overwingExitFwdZ, A320_ENVELOPE.overwingExitAftZ]) {
-      doorOutline(side, centreZ - 0.32, centreZ + 0.32, -0.12, 0.58);
+      doorOutline(
+        side,
+        centreZ - OVERWING_EXIT_WIDTH / 2,
+        centreZ + OVERWING_EXIT_WIDTH / 2,
+        OVERWING_A0,
+        OVERWING_A1,
+      );
     }
   }
-  // Body-colour windshield surrounds separate the dark glazing into clear panes.
-  for (const pane of WINDSHIELD_PANES) {
+  // Right-hand cargo door surround frames (C1, C2, C3)
+  doorOutline(
+    1,
+    A320_ENVELOPE.cargoDoorFwdZ - CARGO_DOOR_WIDTH / 2,
+    A320_ENVELOPE.cargoDoorFwdZ + CARGO_DOOR_WIDTH / 2,
+    CARGO_DOOR_A0,
+    CARGO_DOOR_A1,
+  );
+  doorOutline(
+    1,
+    A320_ENVELOPE.cargoDoorAftZ - CARGO_DOOR_WIDTH / 2,
+    A320_ENVELOPE.cargoDoorAftZ + CARGO_DOOR_WIDTH / 2,
+    CARGO_DOOR_A0,
+    CARGO_DOOR_A1,
+  );
+  doorOutline(
+    1,
+    A320_ENVELOPE.cargoDoorBulkZ - BULK_CARGO_DOOR_WIDTH / 2,
+    A320_ENVELOPE.cargoDoorBulkZ + BULK_CARGO_DOOR_WIDTH / 2,
+    BULK_CARGO_A0,
+    BULK_CARGO_A1,
+  );
+  // Flight-deck window mullions and perimeter frames matching the 6 shaped panes.
+  for (const quad of WINDSHIELD_QUADS) {
     for (const side of [1, -1] as const) {
-      geoms.push(fuselagePatch(pane.z0, pane.z0 + 0.026, side, pane.a0, pane.a1, 0.03, 1, 4));
-      geoms.push(fuselagePatch(pane.z1 - 0.026, pane.z1, side, pane.a0, pane.a1, 0.03, 1, 4));
-      geoms.push(fuselagePatch(pane.z0, pane.z1, side, pane.a0, pane.a0 + 0.018, 0.03, 4, 1));
-      geoms.push(fuselagePatch(pane.z0, pane.z1, side, pane.a1 - 0.018, pane.a1, 0.03, 4, 1));
+      geoms.push(fuselageQuadBorder(quad, side, 0.044, 0.028, 0.027));
     }
   }
   return merge(geoms);
@@ -529,14 +622,18 @@ add("static_ports", () =>
   ]),
 );
 
-add("pitot_probes", () =>
-  merge([
-    cylinder(0.035, 0.035, 0.5, 0.72, -1.52, -16.5, "z", 8),
-    cylinder(0.035, 0.035, 0.5, -0.72, -1.52, -16.5, "z", 8),
-    cylinder(0.06, 0.06, 0.16, 0.72, -1.52, -16.28, "z", 8),
-    cylinder(0.06, 0.06, 0.16, -0.72, -1.52, -16.28, "z", 8),
-  ]),
-);
+add("pitot_probes", () => {
+  const { r, cy } = fuselageAt(-16.4);
+  const angle = -0.95;
+  const px = r * Math.cos(angle);
+  const py = cy + r * A320_ENVELOPE.fuselageYScale * Math.sin(angle);
+  return merge([
+    cylinder(0.035, 0.035, 0.5, px, py, -16.5, "z", 8),
+    cylinder(0.035, 0.035, 0.5, -px, py, -16.5, "z", 8),
+    cylinder(0.06, 0.06, 0.16, px, py, -16.28, "z", 8),
+    cylinder(0.06, 0.06, 0.16, -px, py, -16.28, "z", 8),
+  ]);
+});
 
 add("access_panels", () =>
   merge([

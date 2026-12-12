@@ -29,8 +29,8 @@ export function IconButton({
       data-testid={testId}
       className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded border transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-35 ${
         active
-          ? "border-accent/55 bg-accent/15 text-accent-glow"
-          : "border-transparent text-fg-muted hover:border-line hover:bg-white/[0.04] hover:text-fg"
+          ? "border-gold-bright/75 bg-gold-bright/20 text-gold-soft"
+          : "border-transparent text-slate-200 hover:border-gold-bright/40 hover:bg-white/10 hover:text-white"
       } ${className}`}
     >
       {children}
@@ -66,8 +66,8 @@ export function ToolButton({
       data-testid={testId}
       className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded border px-2 text-[12px] font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-35 ${
         active
-          ? "border-accent/50 bg-accent/15 text-accent-glow"
-          : "border-transparent text-fg-muted hover:border-line hover:bg-white/[0.04] hover:text-fg"
+          ? "border-gold-bright/75 bg-gold-bright/20 text-gold-soft"
+          : "border-transparent text-slate-200 hover:border-gold-bright/35 hover:bg-white/10 hover:text-white"
       }`}
     >
       {icon}
@@ -126,12 +126,12 @@ export function Toggle({
       <span
         aria-hidden="true"
         className={`relative h-[16px] w-[28px] shrink-0 rounded-full border transition-colors ${
-          checked ? "border-accent/60 bg-accent/40" : "border-line-strong bg-ink-800"
+          checked ? "border-ok bg-ok/25" : "border-line-strong bg-ink-800"
         }`}
       >
         <span
           className={`absolute top-[2px] h-[10px] w-[10px] rounded-full transition-all ${
-            checked ? "left-[14px] bg-accent-glow" : "left-[2px] bg-fg-faint"
+            checked ? "left-[14px] bg-ok" : "left-[2px] bg-fg-faint"
           }`}
         />
       </span>
@@ -239,18 +239,18 @@ export function Modal({
         style={{ maxWidth: width }}
         data-testid={testId}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-line px-4 py-3">
+        <header className="menu-bar-blue flex items-start justify-between gap-4 border-b px-4 py-3">
           <div>
-            <h2 id={titleId} className="text-[15px] font-semibold tracking-tight text-fg">
+            <h2 id={titleId} className="text-[15px] font-semibold tracking-tight text-white">
               {title}
             </h2>
-            {subtitle ? <p className="mt-0.5 text-[12px] leading-snug text-fg-muted">{subtitle}</p> : null}
+            {subtitle ? <p className="mt-0.5 text-[12px] leading-snug text-slate-200">{subtitle}</p> : null}
           </div>
           <IconButton label="Close dialog" onClick={onClose} testId="button-close-dialog">
             <X size={15} />
           </IconButton>
         </header>
-        <div className="max-h-[min(76vh,720px)] overflow-y-auto px-4 py-3.5">{children}</div>
+        <div className="panel-silver max-h-[min(76vh,720px)] overflow-y-auto px-4 py-3.5">{children}</div>
       </div>
     </div>
   );
@@ -275,7 +275,7 @@ export function PrimaryButton({
       onClick={onClick}
       disabled={disabled}
       data-testid={testId}
-      className="inline-flex h-8 items-center justify-center rounded border border-accent/60 bg-accent/20 px-3 text-[12px] font-medium text-accent-glow transition-colors hover:bg-accent/30 disabled:cursor-not-allowed disabled:opacity-40"
+      className="inline-flex h-8 items-center justify-center rounded border border-gold-deep/60 bg-gradient-to-b from-[#ecc45e] to-[#cfa036] px-3 text-[12px] font-semibold text-aero-950 shadow-sm transition-colors hover:from-[#f3cf6f] hover:to-[#d9aa3e] disabled:cursor-not-allowed disabled:opacity-40"
     >
       {children}
     </button>
@@ -299,17 +299,21 @@ export function GhostButton({
 }) {
   return (
     <button
-      type="button"
+      type={typeOrButton()}
       onClick={onClick}
       disabled={disabled}
       data-testid={testId}
       className={`inline-flex h-7 items-center justify-center gap-1 rounded border px-2 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
         danger
-          ? "border-bad/30 text-bad/90 hover:border-bad/60 hover:bg-bad/10"
-          : "border-line text-fg-muted hover:border-line-strong hover:bg-white/[0.04] hover:text-fg"
+          ? "border-bad/40 bg-bad/5 text-bad hover:border-bad/70 hover:bg-bad/15"
+          : "border-line-strong bg-white/60 text-fg-muted hover:border-accent/60 hover:bg-accent/10 hover:text-aero-950"
       } ${className}`}
     >
       {children}
     </button>
   );
+}
+
+function typeOrButton(): "button" {
+  return "button";
 }

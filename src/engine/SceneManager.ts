@@ -10,45 +10,45 @@ import { getPartGeometry } from "./partGeometry";
 const GROUND_Y = -4.2;
 
 const BASE_MATERIALS: Record<MaterialKey, THREE.MeshStandardMaterial> = {
-  fuselage: new THREE.MeshStandardMaterial({ color: 0xb8c2c9, roughness: 0.48, metalness: 0.28 }),
-  door: new THREE.MeshStandardMaterial({ color: 0xaab5bd, roughness: 0.46, metalness: 0.3 }),
-  wing: new THREE.MeshStandardMaterial({ color: 0x9eaab3, roughness: 0.4, metalness: 0.46 }),
-  control: new THREE.MeshStandardMaterial({ color: 0x9aa8b3, roughness: 0.38, metalness: 0.38 }),
-  fairing: new THREE.MeshStandardMaterial({ color: 0xb0bac0, roughness: 0.44, metalness: 0.3 }),
-  nacelle: new THREE.MeshStandardMaterial({ color: 0xb9c2c7, roughness: 0.42, metalness: 0.32 }),
-  metal: new THREE.MeshStandardMaterial({ color: 0x87929a, roughness: 0.32, metalness: 0.9 }),
-  darkMetal: new THREE.MeshStandardMaterial({ color: 0x434b52, roughness: 0.4, metalness: 0.84 }),
+  fuselage: new THREE.MeshStandardMaterial({ color: 0xe2e9ee, roughness: 0.42, metalness: 0.24 }),
+  door: new THREE.MeshStandardMaterial({ color: 0xc8d3dc, roughness: 0.44, metalness: 0.28 }),
+  wing: new THREE.MeshStandardMaterial({ color: 0xc4cfd7, roughness: 0.38, metalness: 0.42 }),
+  control: new THREE.MeshStandardMaterial({ color: 0xb7c4ce, roughness: 0.36, metalness: 0.36 }),
+  fairing: new THREE.MeshStandardMaterial({ color: 0xd5dfe6, roughness: 0.4, metalness: 0.28 }),
+  nacelle: new THREE.MeshStandardMaterial({ color: 0xdfe6ec, roughness: 0.38, metalness: 0.3 }),
+  metal: new THREE.MeshStandardMaterial({ color: 0x97a4ae, roughness: 0.3, metalness: 0.86 }),
+  darkMetal: new THREE.MeshStandardMaterial({ color: 0x45505a, roughness: 0.38, metalness: 0.82 }),
   glass: new THREE.MeshStandardMaterial({
-    color: 0x0c151d,
-    roughness: 0.08,
-    metalness: 0.35,
+    color: 0x0d2338,
+    roughness: 0.06,
+    metalness: 0.46,
     transparent: true,
-    opacity: 0.78,
+    opacity: 0.86,
   }),
-  window: new THREE.MeshStandardMaterial({ color: 0x111c25, roughness: 0.15, metalness: 0.4 }),
-  tire: new THREE.MeshStandardMaterial({ color: 0x1b1e21, roughness: 0.94, metalness: 0.02 }),
+  window: new THREE.MeshStandardMaterial({ color: 0x0f2030, roughness: 0.12, metalness: 0.44 }),
+  tire: new THREE.MeshStandardMaterial({ color: 0x1c2024, roughness: 0.92, metalness: 0.03 }),
   lightRed: new THREE.MeshStandardMaterial({
-    color: 0x3a0f0d,
+    color: 0x4d1210,
     emissive: 0xff3b2f,
-    emissiveIntensity: 1.1,
+    emissiveIntensity: 1.15,
     roughness: 0.25,
   }),
   lightGreen: new THREE.MeshStandardMaterial({
-    color: 0x0b2b18,
-    emissive: 0x35d07a,
-    emissiveIntensity: 1.1,
+    color: 0x0d361e,
+    emissive: 0x2fd176,
+    emissiveIntensity: 1.15,
     roughness: 0.25,
   }),
   lightWhite: new THREE.MeshStandardMaterial({
-    color: 0x2a2f36,
-    emissive: 0xf3f7ff,
-    emissiveIntensity: 0.9,
+    color: 0x353c44,
+    emissive: 0xf7faff,
+    emissiveIntensity: 0.95,
     roughness: 0.25,
   }),
-  panel: new THREE.MeshStandardMaterial({ color: 0x6c777f, roughness: 0.5, metalness: 0.54 }),
-  structure: new THREE.MeshStandardMaterial({ color: 0xa8b1b7, roughness: 0.31, metalness: 0.82 }),
-  structureDark: new THREE.MeshStandardMaterial({ color: 0x858f96, roughness: 0.34, metalness: 0.84 }),
-  accent: new THREE.MeshStandardMaterial({ color: 0x1d5f9e, roughness: 0.32, metalness: 0.45 }),
+  panel: new THREE.MeshStandardMaterial({ color: 0x4c5b68, roughness: 0.46, metalness: 0.56 }),
+  structure: new THREE.MeshStandardMaterial({ color: 0xb0bac2, roughness: 0.3, metalness: 0.82 }),
+  structureDark: new THREE.MeshStandardMaterial({ color: 0x7c8790, roughness: 0.34, metalness: 0.84 }),
+  accent: new THREE.MeshStandardMaterial({ color: 0x1c5ea8, roughness: 0.32, metalness: 0.45 }),
 };
 
 /** Subtle, tileable paint variation keeps large airframe surfaces from reading as flat plastic. */
@@ -211,9 +211,9 @@ for (const key of ["metal", "darkMetal", "panel", "structure", "structureDark"] 
 }
 
 /**
- * Procedural high-dynamic-range studio environment. Values exceed 1.0 at the
- * softbox bands, so PMREM produces real HDR reflections without shipping an
- * external .hdr asset. Replace with an RGBELoader-backed file in production.
+ * Procedural high-dynamic-range daylight sky environment. Produces crisp
+ * cerulean sky reflections and warm sun highlights across metallic and glass
+ * surfaces.
  */
 function studioEnvironmentTexture() {
   const w = 512;
@@ -223,23 +223,22 @@ function studioEnvironmentTexture() {
     const v = y / (h - 1);
     for (let x = 0; x < w; x++) {
       const u = x / (w - 1);
-      const horizon = Math.exp(-Math.pow((v - 0.53) / 0.16, 2));
-      const sky = 0.06 + (1 - v) * 0.38;
-      const ground = 0.035 + v * 0.05;
-      let r = (v < 0.55 ? sky : ground) * 0.72;
-      let g = (v < 0.55 ? sky : ground) * 0.86;
-      let b = (v < 0.55 ? sky : ground) * 1.05;
-      // broad key softbox
-      const keyBand = Math.exp(-Math.pow((u - 0.24) / 0.1, 2)) * Math.exp(-Math.pow((v - 0.28) / 0.14, 2));
-      // cool rim strip
-      const rimBand = Math.exp(-Math.pow((u - 0.74) / 0.07, 2)) * Math.exp(-Math.pow((v - 0.38) / 0.18, 2));
-      const strip = Math.exp(-Math.pow((u - 0.52) / 0.032, 2)) * Math.exp(-Math.pow((v - 0.32) / 0.32, 2));
-      const topBand = Math.exp(-Math.pow((u - 0.48) / 0.32, 2)) * Math.exp(-Math.pow((v - 0.06) / 0.09, 2));
-      const bounce = Math.exp(-Math.pow((u - 0.36) / 0.36, 2)) * Math.exp(-Math.pow((v - 0.82) / 0.13, 2));
-      const energy = keyBand * 8.5 + rimBand * 3.2 + strip * 2.0 + topBand * 1.35 + bounce * 0.5 + horizon * 0.42;
-      r += energy * 1.0;
+      const horizon = Math.exp(-Math.pow((v - 0.51) / 0.14, 2));
+      const sky = 0.38 + (1 - v) * 0.62;
+      const ground = 0.22 + (1 - Math.abs(v - 0.72)) * 0.18;
+      let r = v < 0.52 ? sky * 0.56 : ground * 0.68;
+      let g = v < 0.52 ? sky * 0.78 : ground * 0.78;
+      let b = v < 0.52 ? sky * 1.12 : ground * 0.9;
+      // Solar key highlight
+      const keyBand = Math.exp(-Math.pow((u - 0.24) / 0.11, 2)) * Math.exp(-Math.pow((v - 0.26) / 0.14, 2));
+      // Cool sky rim
+      const rimBand = Math.exp(-Math.pow((u - 0.74) / 0.09, 2)) * Math.exp(-Math.pow((v - 0.35) / 0.18, 2));
+      const topBand = Math.exp(-Math.pow((u - 0.5) / 0.38, 2)) * Math.exp(-Math.pow((v - 0.08) / 0.12, 2));
+      const bounce = Math.exp(-Math.pow((u - 0.36) / 0.38, 2)) * Math.exp(-Math.pow((v - 0.8) / 0.15, 2));
+      const energy = keyBand * 6.2 + rimBand * 2.4 + topBand * 1.2 + bounce * 0.45 + horizon * 0.55;
+      r += energy * 1.02;
       g += energy * 0.98;
-      b += energy * 0.94;
+      b += energy * 0.92;
       const i = (y * w + x) * 4;
       data[i] = r;
       data[i + 1] = g;
@@ -254,9 +253,57 @@ function studioEnvironmentTexture() {
   return tex;
 }
 
-const SELECT_EMISSIVE = new THREE.Color(0x1f5f9e);
-const HOVER_EMISSIVE = new THREE.Color(0x123448);
-const EDGE_COLOR = 0x5fb0ff;
+/** Equirectangular daytime sky dome backdrop replacing the dark studio void. */
+function skyBackdropTexture() {
+  const w = 1024;
+  const h = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0.0, "#1c5da8");
+  grad.addColorStop(0.22, "#3c87cf");
+  grad.addColorStop(0.42, "#7ec0f2");
+  grad.addColorStop(0.50, "#cde8fc");
+  grad.addColorStop(0.54, "#dff0fd");
+  grad.addColorStop(0.68, "#bad7ec");
+  grad.addColorStop(1.0, "#8fb2ce");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle sunlit warm horizon glow
+  const sunGlow = ctx.createRadialGradient(w * 0.25, h * 0.44, 10, w * 0.25, h * 0.44, w * 0.26);
+  sunGlow.addColorStop(0, "rgba(255, 248, 224, 0.36)");
+  sunGlow.addColorStop(0.45, "rgba(255, 240, 200, 0.12)");
+  sunGlow.addColorStop(1, "rgba(255, 240, 200, 0)");
+  ctx.fillStyle = sunGlow;
+  ctx.fillRect(0, 0, w, h);
+
+  // Soft high-altitude cirrus wisps
+  ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+  for (let i = 0; i < 18; i++) {
+    const cx = ((i * 197) % w);
+    const cy = h * (0.28 + ((i * 37) % 18) * 0.01);
+    const rx = 70 + ((i * 53) % 90);
+    const ry = 6 + ((i * 19) % 10);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0.03, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+const SELECT_EMISSIVE = new THREE.Color(0x1e5aa8);
+const HOVER_EMISSIVE = new THREE.Color(0x164178);
+const EDGE_COLOR = 0xd9a226;
 
 function fuelPatternTexture() {
   const size = 128;
@@ -520,6 +567,7 @@ export class SceneManager {
   private clipKey = "";
   private grid: THREE.GridHelper;
   private ground: THREE.Mesh;
+  private skyBackdrop: THREE.Texture | null = null;
   private resizeObserver: ResizeObserver;
   private clock = new THREE.Clock();
   private raf = 0;
@@ -550,7 +598,7 @@ export class SceneManager {
     this.renderer.setSize(container.clientWidth || 800, container.clientHeight || 600, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.84;
+    this.renderer.toneMappingExposure = 0.94;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.localClippingEnabled = true;
@@ -559,6 +607,7 @@ export class SceneManager {
     this.renderer.domElement.style.width = "100%";
     this.renderer.domElement.style.height = "100%";
     this.renderer.domElement.style.touchAction = "none";
+    this.renderer.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault());
     container.appendChild(this.renderer.domElement);
 
     this.labelLayer = document.createElement("div");
@@ -567,8 +616,9 @@ export class SceneManager {
     container.appendChild(this.labelLayer);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0a0f15);
-    this.scene.fog = new THREE.Fog(0x0a0f15, 95, 190);
+    this.skyBackdrop = skyBackdropTexture();
+    this.scene.background = this.skyBackdrop ?? new THREE.Color(0x8ec8f5);
+    this.scene.fog = new THREE.Fog(0xcbe5fa, 105, 220);
 
     this.camera = new THREE.PerspectiveCamera(36, (container.clientWidth || 800) / (container.clientHeight || 600), 0.5, 400);
     {
@@ -593,14 +643,14 @@ export class SceneManager {
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     const hdr = studioEnvironmentTexture();
     this.scene.environment = pmrem.fromEquirectangular(hdr).texture;
-    this.scene.environmentIntensity = 0.52;
+    this.scene.environmentIntensity = 0.65;
     hdr.dispose();
     pmrem.dispose();
 
-    const hemi = new THREE.HemisphereLight(0xc6dcec, 0x0b1116, 0.2);
+    const hemi = new THREE.HemisphereLight(0xdbf0ff, 0x7e99b0, 0.65);
     this.scene.add(hemi);
 
-    const key = new THREE.DirectionalLight(0xfff2e2, 1.02);
+    const key = new THREE.DirectionalLight(0xfff5e4, 1.32);
     key.position.set(26, 42, -26);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
@@ -614,32 +664,32 @@ export class SceneManager {
     key.shadow.normalBias = 0.02;
     this.scene.add(key);
 
-    const fill = new THREE.DirectionalLight(0xa6cdf2, 0.2);
+    const fill = new THREE.DirectionalLight(0x9ed2ff, 0.42);
     fill.position.set(-30, 16, 28);
     this.scene.add(fill);
 
-    const rim = new THREE.DirectionalLight(0x86b8e8, 0.3);
+    const rim = new THREE.DirectionalLight(0xffeac4, 0.34);
     rim.position.set(-10, -12, -30);
     this.scene.add(rim);
 
-    const top = new THREE.DirectionalLight(0xf5fbff, 0.15);
+    const top = new THREE.DirectionalLight(0xf5fbff, 0.18);
     top.position.set(4, 48, 12);
     this.scene.add(top);
 
     this.ground = new THREE.Mesh(
       new THREE.PlaneGeometry(260, 260),
-      new THREE.MeshStandardMaterial({ color: 0x0b131a, roughness: 0.92, metalness: 0.06 }),
+      new THREE.MeshStandardMaterial({ color: 0xb9cde0, roughness: 0.94, metalness: 0.02 }),
     );
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.position.y = GROUND_Y;
     this.ground.receiveShadow = true;
     this.scene.add(this.ground);
 
-    this.grid = new THREE.GridHelper(170, 85, 0x2c3f4f, 0x17232d);
+    this.grid = new THREE.GridHelper(170, 85, 0x5c85ab, 0x8aaec9);
     this.grid.position.y = GROUND_Y + 0.012;
     const gridMat = this.grid.material as THREE.Material;
     gridMat.transparent = true;
-    gridMat.opacity = 0.5;
+    gridMat.opacity = 0.42;
     this.scene.add(this.grid);
 
     this.scene.add(this.markerGroup);
@@ -893,7 +943,7 @@ export class SceneManager {
       if (c) this.markerGroup.remove(c);
     }
     if (!this.selected.length) return;
-    const mat = new THREE.MeshBasicMaterial({ color: 0x6fb7ff, transparent: true, opacity: 0.9, depthTest: false });
+    const mat = new THREE.MeshBasicMaterial({ color: 0xe6af2e, transparent: true, opacity: 0.95, depthTest: false });
     const geo = new THREE.SphereGeometry(0.085, 10, 8);
     for (const id of this.selected) {
       const rt = this.runtimes.get(id);
@@ -1240,6 +1290,8 @@ export class SceneManager {
       }
     });
     for (const material of hazardMaterials) material.dispose();
+    this.skyBackdrop?.dispose();
+    this.scene.environment?.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }

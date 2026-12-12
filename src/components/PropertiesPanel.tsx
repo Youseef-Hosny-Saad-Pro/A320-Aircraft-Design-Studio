@@ -23,7 +23,7 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
 
   if (selected.length === 0) {
     return (
-      <div className="flex h-full min-h-0 flex-col bg-ink-900">
+      <div className="panel-silver flex h-full min-h-0 flex-col">
         <div className="panel-scroll min-h-0 flex-1">
           <Section title="Component properties">
             <p className="text-[12px] leading-relaxed text-fg-muted">
@@ -40,12 +40,15 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
           <Section title="Assembly health" aside={<span className="font-mono text-[10px] text-fg-faint">parent rules</span>}>
             <div className="mb-2 flex items-baseline justify-between">
               <span className="text-[12px] text-fg-muted">Installed</span>
-              <span className="font-mono text-[12px] text-fg" data-testid="text-properties-completion">
+              <span className="font-mono text-[12px] font-medium text-fg" data-testid="text-properties-completion">
                 {stats.installed}/{stats.total} · {Math.round(stats.completion * 100)}%
               </span>
             </div>
-            <div className="h-1 w-full overflow-hidden rounded bg-ink-700" aria-hidden="true">
-              <div className="h-full bg-accent/80" style={{ width: `${stats.completion * 100}%` }} />
+            <div className="h-1.5 w-full overflow-hidden rounded bg-ink-750" aria-hidden="true">
+              <div
+                className="h-full bg-gradient-to-r from-ok via-accent to-gold"
+                style={{ width: `${stats.completion * 100}%` }}
+              />
             </div>
             <dl className="mt-3 space-y-1.5 text-[12px]">
               <div className="flex justify-between gap-2">
@@ -54,13 +57,13 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
               </div>
               <div className="flex justify-between gap-2">
                 <dt className="text-fg-muted">Relationship issues</dt>
-                <dd className={`font-mono ${issues.length ? "text-warn" : "text-fg"}`}>{issues.length}</dd>
+                <dd className={`font-mono ${issues.length ? "text-warn" : "text-ok"}`}>{issues.length}</dd>
               </div>
             </dl>
             {issues.length ? (
               <ul className="mt-2.5 space-y-1.5">
                 {issues.slice(0, 3).map((issue) => (
-                  <li key={issue.id} className="flex gap-1.5 text-[11px] leading-snug text-warn/90">
+                  <li key={issue.id} className="flex gap-1.5 text-[11px] leading-snug text-warn">
                     <AlertTriangle size={12} className="mt-0.5 shrink-0" />
                     <button type="button" onClick={() => select(issue.partId)} className="text-left hover:underline">
                       {issue.message}
@@ -85,8 +88,10 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
             title="Reference envelope"
             aside={<span className="font-mono text-[9px] text-fg-faint">A320-200 · sharklet</span>}
           >
-            <div className="rounded border border-accent/20 bg-accent/[0.045] px-2 py-2" data-testid="reference-envelope">
-              <p className="font-mono text-[9px] uppercase tracking-wide text-accent-glow">Reference-anchored geometry</p>
+            <div className="rounded border border-accent/35 bg-accent/10 px-2 py-2" data-testid="reference-envelope">
+              <p className="font-mono text-[9px] font-semibold uppercase tracking-wide text-accent">
+                Reference-anchored geometry
+              </p>
               <p className="mt-1 text-[10px] leading-relaxed text-fg-muted">
                 Overall envelope, wing span, tail span, door stations, landing-gear spacing and engine lateral position
                 are anchored to the supplied Airbus A320-200 general-dimension and door-location figures.
@@ -116,18 +121,18 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
                   </div>
                 ))}
             </dl>
-            <details className="mt-2 border-t border-line/60 pt-2">
-              <summary className="cursor-pointer font-mono text-[9px] uppercase tracking-wide text-fg-faint hover:text-fg-muted">
+            <details className="mt-2 border-t border-line/70 pt-2">
+              <summary className="cursor-pointer font-mono text-[9px] uppercase tracking-wide text-accent hover:text-aero-950">
                 All {A320_REFERENCE.dimensions.length} reference values
               </summary>
               <ul className="mt-2 space-y-1">
                 {A320_REFERENCE.dimensions.map((dimension) => (
                   <li key={dimension.id} className="flex items-start justify-between gap-2 text-[10px]">
-                    <span className="text-fg-faint">
+                    <span className="text-fg-muted">
                       {dimension.label}
-                      <span className="block text-[9px] text-fg-faint/80">{dimension.appliedTo}</span>
+                      <span className="block text-[9px] text-fg-faint">{dimension.appliedTo}</span>
                     </span>
-                    <span className="shrink-0 text-right font-mono text-fg-muted">
+                    <span className="shrink-0 text-right font-mono text-fg">
                       {dimension.value.toFixed(2)} m
                       <span className="block text-[9px] text-fg-faint">{dimension.source}</span>
                     </span>
@@ -154,10 +159,10 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
                 <div
                   key={tier}
                   className={`rounded border px-2 py-1.5 ${
-                    tier === "conceptual" ? "border-line bg-white/[0.02]" : "border-line/40 opacity-55"
+                    tier === "conceptual" ? "border-gold/45 bg-white/70" : "border-line/60 bg-white/30 opacity-60"
                   }`}
                 >
-                  <p className="font-mono text-[9px] uppercase tracking-wide text-fg-muted">{label}</p>
+                  <p className="font-mono text-[9px] font-semibold uppercase tracking-wide text-fg-muted">{label}</p>
                   <p className="mt-0.5 text-[10px] leading-snug text-fg-faint">{note}</p>
                 </div>
               ))}
@@ -175,7 +180,7 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
   if (selected.length > 1) {
     const installedSelected = selected.filter((id) => parts[id]?.isInstalled);
     return (
-      <div className="flex h-full min-h-0 flex-col bg-ink-900">
+      <div className="panel-silver flex h-full min-h-0 flex-col">
         <div className="panel-scroll min-h-0 flex-1">
           <Section title={`${selected.length} components selected`}>
             <ul className="mb-3 space-y-1">
@@ -251,7 +256,7 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
   const deg = (rad: number) => (rad * 180) / Math.PI;
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-ink-900">
+    <div className="panel-silver flex h-full min-h-0 flex-col">
       <div className="panel-scroll min-h-0 flex-1 pb-8">
         <div className="border-b border-line/70 px-3.5 py-3">
           <div className="flex items-start justify-between gap-2">
@@ -265,14 +270,14 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
             </div>
             <span
               className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide ${
-                part.isInstalled ? "border-ok/30 bg-ok/10 text-ok" : "border-warn/30 bg-warn/10 text-warn"
+                part.isInstalled ? "border-ok/40 bg-ok/10 text-ok" : "border-warn/40 bg-warn/10 text-warn"
               }`}
             >
               {part.isInstalled ? "Installed" : "Missing"}
             </span>
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            <span className="rounded border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide text-fg-muted">
+            <span className="rounded border border-accent/30 bg-accent/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide text-accent">
               {CATEGORY_NAME[def.category]}
             </span>
             {missingParentIssue ? (
@@ -281,7 +286,7 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
               </span>
             ) : null}
             {!part.isVisible && part.isInstalled ? (
-              <span className="rounded border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide text-fg-faint">
+              <span className="rounded border border-line bg-white/60 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide text-fg-faint">
                 Hidden
               </span>
             ) : null}
@@ -385,7 +390,7 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
                   <button
                     type="button"
                     onClick={() => select(parentDef.id)}
-                    className="text-fg/90 hover:text-accent-glow hover:underline"
+                    className="text-fg hover:text-accent hover:underline"
                   >
                     {parentDef.name}
                     <span className={`ml-1 font-mono text-[9px] ${parentInstalled ? "text-ok" : "text-warn"}`}>
@@ -421,8 +426,8 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
           {def.connectionPoints.length ? (
             <ul className="space-y-1.5">
               {def.connectionPoints.map((cp) => (
-                <li key={cp.id} className="rounded border border-line/60 bg-ink-850/60 px-2 py-1.5">
-                  <p className="text-[11px] text-fg/90">{cp.label}</p>
+                <li key={cp.id} className="rounded border border-line bg-white/65 px-2 py-1.5">
+                  <p className="text-[11px] text-fg">{cp.label}</p>
                   <p className="font-mono text-[9px] text-fg-faint">
                     {cp.position.map((n) => n.toFixed(2)).join(", ")} m
                     {cp.matesWith ? ` · mates ${cp.matesWith}` : ""}
@@ -445,10 +450,10 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
             <span
               className={`rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide ${
                 provenance === "validated-engineering"
-                  ? "border-ok/35 bg-ok/10 text-ok"
+                  ? "border-ok/40 bg-ok/10 text-ok"
                   : provenance === "dimensional-cad"
-                    ? "border-accent/35 bg-accent/10 text-accent-glow"
-                    : "border-line bg-white/[0.02] text-fg-muted"
+                    ? "border-accent/40 bg-accent/10 text-accent"
+                    : "border-gold/50 bg-gold-soft/60 text-gold-deep"
               }`}
               data-testid="text-geometry-tier"
             >
@@ -507,7 +512,7 @@ export default function PropertiesPanel({ onOpenValidation }: { onOpenValidation
           </dl>
           <div className="mt-2 flex flex-wrap gap-1">
             {def.metadata.plannedChecks.map((c) => (
-              <span key={c} className="rounded border border-line/70 px-1.5 py-0.5 font-mono text-[9px] text-fg-faint">
+              <span key={c} className="rounded border border-line-strong/70 bg-white/50 px-1.5 py-0.5 font-mono text-[9px] text-fg-muted">
                 planned · {c}
               </span>
             ))}

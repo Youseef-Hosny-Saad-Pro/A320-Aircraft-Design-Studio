@@ -52,11 +52,11 @@ export default function Toolbar({
   };
 
   return (
-    <header className="flex h-[50px] shrink-0 items-center gap-2 border-b border-line bg-ink-900 px-2.5">
+    <header className="menu-bar-blue flex h-[50px] shrink-0 items-center gap-2 border-b px-2.5 shadow-sm">
       <div className="flex min-w-0 items-center gap-2.5 pr-1">
-        <div className="flex h-7 items-center gap-1.5 border-r border-line pr-2.5">
-          <span className="font-mono text-[13px] font-semibold tracking-tight text-fg">A320</span>
-          <span className="hidden font-mono text-[9px] uppercase leading-none tracking-[0.16em] text-fg-faint md:inline">
+        <div className="flex h-7 items-center gap-1.5 border-r border-gold-bright/30 pr-2.5">
+          <span className="font-mono text-[13px] font-bold tracking-tight text-gold-bright">A320</span>
+          <span className="hidden font-mono text-[9px] uppercase leading-none tracking-[0.16em] text-slate-200 md:inline">
             Design
             <br />
             Studio
@@ -72,7 +72,7 @@ export default function Toolbar({
             if (e.key === "Enter") e.currentTarget.blur();
           }}
           data-testid="input-project-name"
-          className="h-7 w-[128px] min-w-0 rounded border border-transparent bg-transparent px-1 text-[12px] font-medium text-fg-muted hover:border-line focus:border-line-strong focus:bg-ink-850 focus:text-fg focus:outline-none sm:w-[170px]"
+          className="h-7 w-[128px] min-w-0 rounded border border-transparent bg-transparent px-1.5 text-[12px] font-medium text-slate-100 hover:border-gold-bright/45 focus:border-gold-bright focus:bg-aero-950 focus:text-white focus:outline-none sm:w-[170px]"
         />
       </div>
 
@@ -89,7 +89,7 @@ export default function Toolbar({
         />
         <ToolButton label="Save project" text="Save" icon={<Save size={15} />} onClick={() => onOpenDialog("save")} testId="button-save-project" />
         <ToolButton label="Load project" text="Open" icon={<FolderOpen size={15} />} onClick={() => onOpenDialog("load")} testId="button-load-project" />
-        <span className="mx-1 h-5 w-px shrink-0 bg-line" aria-hidden="true" />
+        <span className="mx-1 h-5 w-px shrink-0 bg-gold-bright/30" aria-hidden="true" />
         <ToolButton label="Undo" text="Undo" icon={<Undo2 size={15} />} onClick={undo} disabled={!past} testId="button-undo" />
         <ToolButton label="Redo" text="Redo" icon={<Redo2 size={15} />} onClick={redo} disabled={!future} testId="button-redo" />
         <ToolButton
@@ -102,7 +102,7 @@ export default function Toolbar({
           }}
           testId="button-reset-assembly"
         />
-        <span className="mx-1 h-5 w-px shrink-0 bg-line" aria-hidden="true" />
+        <span className="mx-1 h-5 w-px shrink-0 bg-gold-bright/30" aria-hidden="true" />
         <ToolButton label="Add part" text="Add part" icon={<Plus size={15} />} onClick={() => onOpenDialog("add")} testId="button-add-part" />
         <ToolButton
           label="Remove selected part"
@@ -146,7 +146,7 @@ export default function Toolbar({
         >
           <PanelRight size={16} />
         </IconButton>
-        <span className="hidden items-center rounded border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-fg-faint xl:inline-flex">
+        <span className="hidden items-center rounded border border-gold-bright/35 bg-aero-950/60 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-gold-soft xl:inline-flex">
           Concept · Phase 2
         </span>
       </div>

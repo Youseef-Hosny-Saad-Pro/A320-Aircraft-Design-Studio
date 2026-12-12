@@ -153,13 +153,16 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
   };
 
   return (
-    <div ref={shellRef} className="viewport-shell relative h-full w-full overflow-hidden bg-ink-950">
+    <div
+      ref={shellRef}
+      className="viewport-shell relative h-full w-full overflow-hidden bg-gradient-to-b from-[#4c96dc] via-[#8fc9f4] to-[#d6edfd]"
+    >
       <div ref={hostRef} className="absolute inset-0" />
 
       <div className="vp-overlay pointer-events-none absolute inset-0 z-10">
         <div className="pointer-events-auto absolute left-2 right-2 top-2 max-w-none lg:right-auto lg:max-w-[calc(100%-9rem)]">
-          <div className="scroll-x flex items-center gap-0.5 rounded border border-line/80 bg-ink-900/85 p-0.5 backdrop-blur-sm">
-            <span className="hidden pl-1.5 pr-1 font-mono text-[9px] uppercase tracking-[0.12em] text-fg-faint sm:inline">
+          <div className="scroll-x flex items-center gap-0.5 rounded border border-gold-bright/45 bg-aero-900/95 p-0.5 shadow-md">
+            <span className="hidden pl-1.5 pr-1 font-mono text-[9px] uppercase tracking-[0.12em] text-gold-bright/85 sm:inline">
               View
             </span>
             {VIEWS.map((v) => (
@@ -169,23 +172,25 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
                 onClick={() => requestCamera(v.name)}
                 aria-pressed={view.cameraView === v.name}
                 data-testid={v.testId}
-                className={`shrink-0 rounded px-1.5 py-1 font-mono text-[9px] tracking-wide transition-colors ${
+                className={`shrink-0 rounded border px-1.5 py-1 font-mono text-[9px] tracking-wide transition-colors ${
                   view.cameraView === v.name
-                    ? "bg-accent/20 text-accent-glow"
-                    : "text-fg-muted hover:bg-white/[0.05] hover:text-fg"
+                    ? "border-gold-bright/60 bg-gold-bright/20 text-gold-soft"
+                    : "border-transparent text-slate-200 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 {v.label}
               </button>
             ))}
-            <span className="mx-0.5 h-5 w-px shrink-0 bg-line" aria-hidden="true" />
+            <span className="mx-0.5 h-5 w-px shrink-0 bg-gold-bright/30" aria-hidden="true" />
             <button
               type="button"
               onClick={() => setView({ fuelLayer: !view.fuelLayer })}
               aria-pressed={view.fuelLayer}
               data-testid="toggle-fuel-layer"
-              className={`shrink-0 rounded px-1.5 py-1 font-mono text-[9px] tracking-wide transition-colors ${
-                view.fuelLayer ? "bg-orange-400/20 text-orange-200" : "text-fg-muted hover:bg-white/[0.05] hover:text-fg"
+              className={`shrink-0 rounded border px-1.5 py-1 font-mono text-[9px] tracking-wide transition-colors ${
+                view.fuelLayer
+                  ? "border-amber-300/60 bg-amber-400/25 text-amber-200"
+                  : "border-transparent text-slate-200 hover:bg-white/10 hover:text-white"
               }`}
             >
               Fuel
@@ -195,8 +200,10 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
               onClick={() => setView({ hazardLayer: !view.hazardLayer })}
               aria-pressed={view.hazardLayer}
               data-testid="toggle-hazard-layer"
-              className={`shrink-0 rounded px-1.5 py-1 font-mono text-[9px] tracking-wide transition-colors ${
-                view.hazardLayer ? "bg-emerald-400/20 text-emerald-200" : "text-fg-muted hover:bg-white/[0.05] hover:text-fg"
+              className={`shrink-0 rounded border px-1.5 py-1 font-mono text-[9px] tracking-wide transition-colors ${
+                view.hazardLayer
+                  ? "border-ok-bright/55 bg-ok-bright/20 text-ok-bright"
+                  : "border-transparent text-slate-200 hover:bg-white/10 hover:text-white"
               }`}
             >
               Hazards
@@ -206,8 +213,10 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
               onClick={() => setView({ exhaustLayer: !view.exhaustLayer })}
               aria-pressed={view.exhaustLayer}
               data-testid="toggle-exhaust-layer"
-              className={`shrink-0 rounded px-1.5 py-1 font-mono text-[9px] tracking-wide transition-colors ${
-                view.exhaustLayer ? "bg-orange-400/20 text-orange-200" : "text-fg-muted hover:bg-white/[0.05] hover:text-fg"
+              className={`shrink-0 rounded border px-1.5 py-1 font-mono text-[9px] tracking-wide transition-colors ${
+                view.exhaustLayer
+                  ? "border-orange-300/60 bg-orange-400/25 text-orange-200"
+                  : "border-transparent text-slate-200 hover:bg-white/10 hover:text-white"
               }`}
             >
               Exhaust
@@ -228,7 +237,7 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
                 title={exhaustSound ? "Mute synthesized exhaust sound" : "Play synthesized exhaust sound"}
                 data-testid="toggle-exhaust-sound"
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded transition-colors ${
-                  exhaustSound ? "bg-orange-400/20 text-orange-200" : "text-fg-muted hover:bg-white/[0.05] hover:text-fg"
+                  exhaustSound ? "bg-orange-400/25 text-orange-200" : "text-slate-200 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 {exhaustSound ? <Volume2 size={13} /> : <VolumeX size={13} />}
@@ -239,35 +248,35 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
 
         {view.exhaustLayer ? (
           <div
-            className="pointer-events-none absolute left-2 top-12 w-[min(260px,calc(100%-1rem))] rounded border border-orange-300/20 bg-ink-950/85 p-2.5 font-mono text-[10px] shadow-lg backdrop-blur-sm"
+            className="pointer-events-none absolute left-2 top-12 w-[min(260px,calc(100%-1rem))] rounded border border-gold-bright/45 bg-aero-950/95 p-2.5 font-mono text-[10px] text-slate-100 shadow-lg"
             aria-label="Illustrative exhaust visualization"
             data-testid="exhaust-readout"
           >
-            <div className="flex items-center justify-between text-orange-100">
+            <div className="flex items-center justify-between text-amber-200">
               <span className="flex items-center gap-1.5 uppercase tracking-[0.12em]">
                 <Wind size={12} /> Exhaust flow
               </span>
-              <span className="text-[8px] text-fg-faint">ILLUSTRATIVE</span>
+              <span className="text-[8px] text-slate-300">ILLUSTRATIVE</span>
             </div>
-            <div className="mt-2 flex justify-between text-fg-muted">
+            <div className="mt-2 flex justify-between text-slate-300">
               <span>Temperature</span>
-              <span className="text-orange-100">850° → 450°C</span>
+              <span className="text-amber-100">850° → 450°C</span>
             </div>
-            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-ink-700">
+            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-aero-800">
               <div className="exhaust-flow-bar h-full w-2/3 rounded-full" />
             </div>
-            <div className="mt-2 flex justify-between text-fg-faint" aria-label="Plume distance in metres">
+            <div className="mt-2 flex justify-between text-slate-300" aria-label="Plume distance in metres">
               <span>Distance</span>
-              <span className="text-fg-muted">0 · 15 · 30 · 46 m</span>
+              <span className="text-slate-100">0 · 15 · 30 · 46 m</span>
             </div>
-            <p className="mt-1 text-[8px] leading-relaxed text-fg-faint">
+            <p className="mt-1 text-[8px] leading-relaxed text-slate-300/80">
               Animated concept effect, not measured aircraft data.
             </p>
           </div>
         ) : null}
 
         <div className="pointer-events-auto absolute right-2 top-12 lg:top-2">
-          <div className="flex items-center gap-0.5 rounded border border-line/80 bg-ink-900/85 p-0.5 backdrop-blur-sm">
+          <div className="flex items-center gap-0.5 rounded border border-gold-bright/45 bg-aero-900/95 p-0.5 shadow-md">
             <IconButton
               label={view.showLabels ? "Hide component labels" : "Show component labels"}
               active={view.showLabels}
@@ -322,7 +331,7 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
             >
               <Focus size={14} />
             </IconButton>
-            <span className="mx-0.5 h-5 w-px bg-line" aria-hidden="true" />
+            <span className="mx-0.5 h-5 w-px bg-gold-bright/30" aria-hidden="true" />
             <IconButton label="Reset camera" onClick={() => requestCamera("Isometric")} testId="button-reset-camera">
               <Home size={14} />
             </IconButton>
@@ -337,7 +346,7 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
         </div>
 
         <div className="pointer-events-auto absolute bottom-2 left-2">
-          <div className="rounded border border-line/80 bg-ink-900/85 px-2 py-1.5 backdrop-blur-sm">
+          <div className="rounded border border-gold-bright/45 bg-aero-900/95 px-2 py-1.5 shadow-md">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -345,7 +354,7 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
                 aria-pressed={view.exploded}
                 data-testid="toggle-exploded-viewport"
                 className={`inline-flex items-center gap-1.5 rounded px-1 py-0.5 font-mono text-[10px] uppercase tracking-wide transition-colors ${
-                  view.exploded ? "text-accent-glow" : "text-fg-muted hover:text-fg"
+                  view.exploded ? "text-gold-soft" : "text-slate-200 hover:text-white"
                 }`}
               >
                 <Boxes size={13} />
@@ -365,7 +374,7 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
                     aria-label="Explosion intensity"
                     data-testid="input-explode-intensity"
                   />
-                  <span className="w-8 font-mono text-[9px] text-fg-faint">{Math.round(view.explodeIntensity * 100)}%</span>
+                  <span className="w-8 font-mono text-[9px] text-slate-200">{Math.round(view.explodeIntensity * 100)}%</span>
                 </label>
               ) : null}
             </div>
@@ -373,7 +382,7 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
         </div>
 
         <div className="pointer-events-auto absolute bottom-2 right-2">
-          <div className="flex items-center gap-2 rounded border border-line/80 bg-ink-900/85 px-1.5 py-1 backdrop-blur-sm">
+          <div className="flex items-center gap-2 rounded border border-gold-bright/45 bg-aero-900/95 px-1.5 py-1 shadow-md">
             <div className="flex items-center gap-0.5" role="group" aria-label="Transform gizmo mode">
               {(["translate", "rotate", "scale"] as const).map((mode) => (
                 <button
@@ -383,22 +392,22 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
                   aria-pressed={view.gizmoMode === mode}
                   data-testid={`gizmo-${mode}`}
                   className={`rounded px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide transition-colors ${
-                    view.gizmoMode === mode ? "bg-accent/20 text-accent-glow" : "text-fg-faint hover:text-fg"
+                    view.gizmoMode === mode ? "bg-gold-bright/20 text-gold-soft" : "text-slate-200 hover:text-white"
                   }`}
                 >
                   {mode === "translate" ? "Move" : mode === "rotate" ? "Rotate" : "Scale"}
                 </button>
               ))}
             </div>
-            <span className="h-4 w-px bg-line" aria-hidden="true" />
+            <span className="h-4 w-px bg-gold-bright/30" aria-hidden="true" />
             <button
               type="button"
               onClick={() => setView({ snap: !view.snap })}
               aria-pressed={view.snap}
               data-testid="toggle-snap"
               title="Snap to connection points"
-              className={`rounded px-1 py-0.5 font-mono text-[9px] uppercase tracking-wide transition-colors ${
-                view.snap ? "text-accent-glow" : "text-fg-faint hover:text-fg"
+              className={`rounded px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide transition-colors ${
+                view.snap ? "bg-ok-bright/20 text-ok-bright" : "text-slate-200 hover:text-white"
               }`}
             >
               Snap
@@ -408,15 +417,15 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
 
         {installed === 0 ? (
           <div className="pointer-events-auto absolute inset-0 flex items-center justify-center p-6">
-            <div className="max-w-xs rounded border border-line bg-ink-900/95 p-4 text-center">
-              <p className="text-[13px] font-medium text-fg">No components installed</p>
+            <div className="panel-silver max-w-xs rounded border border-gold/55 p-4 text-center shadow-xl">
+              <p className="text-[13px] font-semibold text-fg">No components installed</p>
               <p className="mt-1 text-[11px] leading-relaxed text-fg-muted">
                 The assembly is empty. Add components from the library or reset the assembly.
               </p>
               <button
                 type="button"
                 onClick={onOpenAdd}
-                className="mt-3 inline-flex h-7 items-center rounded border border-accent/60 bg-accent/20 px-2.5 text-[11px] text-accent-glow hover:bg-accent/30"
+                className="mt-3 inline-flex h-8 items-center rounded border border-gold-deep/60 bg-gradient-to-b from-[#ecc45e] to-[#cfa036] px-3 text-[11px] font-semibold text-aero-950 shadow-sm hover:from-[#f3cf6f] hover:to-[#d9aa3e]"
                 data-testid="button-empty-add"
               >
                 Add part

@@ -14,13 +14,15 @@
   --space-4: 1rem;
   --space-5: 1.25rem;
   --space-6: 1.5rem;
-  --color-accent: #4d9dff;
-  --color-bg: #080b0f;
-  --color-panel: #0f141a;
-  --color-panel-2: #131a21;
-  --color-border: #222d37;
-  --color-text: #e3e9ef;
-  --color-muted: #93a1af;
+  --color-accent: #1d5fa8;
+  --color-gold: #c8962e;
+  --color-green: #15803d;
+  --color-bg: #cbe4f9;
+  --color-panel: #edf2f7;
+  --color-panel-2: #e1e8f0;
+  --color-border: #b8c7d6;
+  --color-text: #0f243d;
+  --color-muted: #2d4a6b;
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
@@ -44,7 +46,7 @@ body {
   font-size: var(--text-base);
   line-height: 1.45;
   color: var(--color-text);
-  background: var(--color-bg);
+  background: linear-gradient(180deg, #5da4e8 0%, #9fd0f5 52%, #dceefa 100%);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow: hidden;
@@ -66,11 +68,11 @@ textarea {
 }
 
 ::selection {
-  background: rgba(77, 157, 255, 0.28);
+  background: rgba(200, 150, 46, 0.28);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-gold);
   outline-offset: 2px;
   border-radius: 3px;
 }
@@ -83,12 +85,23 @@ textarea {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #26313c;
+  background: #a9bacb;
   border-radius: 999px;
-  border: 2px solid #0b1015;
+  border: 2px solid #edf2f7;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #34424f;
+  background: #879eb5;
+}
+
+.menu-bar-blue {
+  background: linear-gradient(90deg, #0b2545 0%, #0f3460 48%, #144175 100%);
+  color: #f0f5fa;
+  border-color: rgba(216, 170, 68, 0.45);
+}
+
+.panel-silver {
+  background: linear-gradient(180deg, #f3f6fa 0%, #e7edf4 100%);
+  color: var(--color-text);
 }
 
 .label-layer {
@@ -107,18 +120,19 @@ textarea {
   font-size: 11px;
   line-height: 1.2;
   letter-spacing: 0.02em;
-  color: #b9d4ee;
-  background: rgba(9, 14, 20, 0.82);
-  border: 1px solid rgba(77, 157, 255, 0.22);
+  color: #f2f7fc;
+  background: rgba(15, 52, 96, 0.92);
+  border: 1px solid rgba(196, 211, 227, 0.45);
   border-radius: 3px;
-  padding: 2px 5px;
+  padding: 2px 6px;
   pointer-events: none;
+  box-shadow: 0 2px 6px rgba(11, 37, 69, 0.24);
 }
 
 .part-label[data-selected="true"] {
-  color: #eaf4ff;
-  border-color: rgba(77, 157, 255, 0.75);
-  background: rgba(20, 48, 78, 0.92);
+  color: #fff8e2;
+  border-color: #e8bc52;
+  background: #0b2545;
 }
 
 @keyframes exhaust-flow {
@@ -145,25 +159,26 @@ textarea {
 .field-input {
   width: 100%;
   min-width: 0;
-  background: #0b1015;
-  border: 1px solid #24303b;
+  background: #f8fafc;
+  border: 1px solid #b5c4d4;
   border-radius: 4px;
   padding: 5px 7px;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #dce7f2;
-  transition: border-color 140ms ease, background 140ms ease;
+  color: #0f243d;
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
 }
 .field-input:hover {
-  border-color: #33424f;
+  border-color: #829ab3;
 }
 .field-input:focus {
   outline: none;
-  border-color: #3f7fbf;
-  background: #0d141b;
+  border-color: #1d5fa8;
+  box-shadow: 0 0 0 2px rgba(200, 150, 46, 0.22);
+  background: #ffffff;
 }
 .field-input:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
 }
 
 .panel-scroll {
@@ -176,11 +191,12 @@ textarea {
   font-size: 10px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: #66798a;
+  color: #3a5675;
+  font-weight: 600;
 }
 
 .viewport-shell:fullscreen {
-  background: #080b0f;
+  background: linear-gradient(180deg, #3c87cf 0%, #8ec8f5 52%, #d8eeff 100%);
 }
 
 .viewport-shell:fullscreen .vp-overlay {
@@ -190,7 +206,7 @@ textarea {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 7, 10, 0.72);
+  background: rgba(11, 37, 69, 0.52);
   backdrop-filter: blur(3px);
   z-index: 60;
   display: flex;
@@ -203,10 +219,12 @@ textarea {
 .modal-card {
   width: 100%;
   max-width: 620px;
-  background: #0f151b;
-  border: 1px solid #263340;
+  background: #eef3f8;
+  color: #0f243d;
+  border: 1px solid #8fa4ba;
   border-radius: 8px;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(11, 37, 69, 0.34);
 }
 
 .toast {
@@ -216,56 +234,57 @@ textarea {
   transform: translateX(-50%);
   z-index: 80;
   max-width: min(92vw, 460px);
-  background: #101a24;
-  border: 1px solid #2d4a66;
-  color: #dbe9f7;
+  background: #0f3460;
+  border: 1px solid #e8bc52;
+  color: #f4f8fc;
   border-radius: 6px;
   padding: 8px 12px;
   font-size: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 10px 28px rgba(11, 37, 69, 0.35);
 }
 
 .toast[data-tone="warn"] {
-  border-color: #6b4a26;
-  color: #f2dcbc;
+  border-color: #f59e0b;
+  background: #23374d;
+  color: #fef3c7;
 }
 
 .range {
   -webkit-appearance: none;
   appearance: none;
-  height: 3px;
-  background: #2a3743;
+  height: 4px;
+  background: #8fa4ba;
   border-radius: 2px;
   outline: none;
 }
 .range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
-  background: #6fb7ff;
-  border: 2px solid #0d141b;
+  background: #e8bc52;
+  border: 2px solid #0f3460;
   cursor: pointer;
 }
 .range::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
-  background: #6fb7ff;
-  border: 2px solid #0d141b;
+  background: #e8bc52;
+  border: 2px solid #0f3460;
   cursor: pointer;
 }
 
 .tree-row {
-  border-left: 2px solid transparent;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
 }
 .tree-row[data-selected="true"] {
-  border-left-color: #4d9dff;
-  background: rgba(38, 80, 124, 0.28);
+  box-shadow: inset 2px 0 0 #c8962e;
+  background: linear-gradient(90deg, rgba(200, 150, 46, 0.16) 0%, rgba(29, 95, 168, 0.12) 100%);
 }
 .tree-row:hover {
-  background: rgba(255, 255, 255, 0.035);
+  background: rgba(15, 52, 96, 0.06);
 }
 
 .scroll-x {
