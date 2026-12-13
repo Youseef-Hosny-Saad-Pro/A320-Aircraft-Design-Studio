@@ -6,8 +6,24 @@ import { PART_BY_ID, PART_DEFS } from "../data/catalog";
 import type { CameraViewName, MaterialKey, PartState, Vec3, ViewState } from "../types";
 import { airfoilOffsetAt, fuselagePatch, wingPlanform } from "./geometry";
 import { getPartGeometry } from "./partGeometry";
+import { createSeatLayer } from "./seatLayer";
 
 const GROUND_Y = -4.2;
+const CABIN_GHOST_IDS = new Set([
+  "forward_fuselage",
+  "center_fuselage",
+  "aft_fuselage",
+  "cabin_windows",
+  "skin_panel_joints",
+  "pax_door_fwd_l",
+  "pax_door_fwd_r",
+  "pax_door_aft_l",
+  "pax_door_aft_r",
+  "emergency_exits",
+  "cargo_door_fwd",
+  "cargo_door_aft",
+  "cargo_door_bulk",
+]);
 
 const BASE_MATERIALS: Record<MaterialKey, THREE.MeshStandardMaterial> = {
   fuselage: new THREE.MeshStandardMaterial({ color: 0xe2e9ee, roughness: 0.42, metalness: 0.24 }),
@@ -562,6 +578,7 @@ export class SceneManager {
   private fuelLayer = createFuelLayer();
   private hazardLayer = createHazardLayer();
   private exhaustLayer = createExhaustLayer();
+  private seatLayer = createSeatLayer();
   private sectionPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
   private sectionActive = false;
   private clipKey = "";
@@ -696,6 +713,8 @@ export class SceneManager {
     this.scene.add(this.fuelLayer);
     this.scene.add(this.hazardLayer);
     this.scene.add(this.exhaustLayer);
+    this.seatLayer.group.visible = false;
+    this.scene.add(this.seatLayer.group);
 
     this.gizmo = new TransformControls(this.camera, this.renderer.domElement);
     this.gizmo.setSize(0.62);
@@ -845,7 +864,10 @@ export class SceneManager {
       const installed = state.isInstalled;
       const isolated = view.isolate && this.selected.length > 0;
       const isSelected = this.selected.includes(rt.id);
-      const hiddenCover = view.structureView && rt.isCover && !isSelected;
+      const hiddenCover =
+        ((view.structureView && rt.isCover) ||
+          (view.seatLayer && rt.isCover && rt.id.startsWith("fuselage_skin_"))) &&
+        !isSelected;
       const visible =
         installed && state.isVisible && !hiddenCover && (!isolated || isSelected);
       rt.group.visible = visible;
@@ -874,9 +896,20 @@ export class SceneManager {
 
       rt.material.wireframe = view.wireframe;
       const ghostedExterior = view.structureView && !rt.isStructure;
+      const ghostedCabinForSeats =
+        view.seatLayer &&
+        !view.structureView &&
+        !view.transparent &&
+        !view.section &&
+        CABIN_GHOST_IDS.has(rt.id);
       if (ghostedExterior) {
         rt.material.transparent = true;
         rt.material.opacity = 0.055;
+        rt.material.depthWrite = false;
+        rt.material.side = THREE.FrontSide;
+      } else if (ghostedCabinForSeats) {
+        rt.material.transparent = true;
+        rt.material.opacity = 0.13;
         rt.material.depthWrite = false;
         rt.material.side = THREE.FrontSide;
       } else if (view.transparent) {
@@ -890,8 +923,8 @@ export class SceneManager {
         rt.material.side = THREE.DoubleSide;
       }
 
-      rt.mesh.castShadow = rt.group.visible && !ghostedExterior;
-      rt.mesh.receiveShadow = !ghostedExterior;
+      rt.mesh.castShadow = rt.group.visible && !ghostedExterior && !ghostedCabinForSeats;
+      rt.mesh.receiveShadow = !ghostedExterior && !ghostedCabinForSeats;
 
       if (clipChanged) {
         rt.material.clippingPlanes = view.section ? [this.sectionPlane] : [];
@@ -899,11 +932,16 @@ export class SceneManager {
       }
     }
 
+    if (clipChanged) {
+      this.seatLayer.setClippingPlanes(view.section ? [this.sectionPlane] : []);
+    }
+
     this.ground.visible = view.showGrid;
     this.grid.visible = view.showGrid;
     this.fuelLayer.visible = view.fuelLayer;
     this.hazardLayer.visible = view.hazardLayer;
     this.exhaustLayer.visible = view.exhaustLayer;
+    this.seatLayer.group.visible = view.seatLayer;
 
     // gizmo target
     const single = this.selected.length === 1 ? this.runtimes.get(this.selected[0]) : null;
@@ -1184,6 +1222,7 @@ export class SceneManager {
     this.raf = requestAnimationFrame(this.animate);
     const now = performance.now();
     if (this.exhaustLayer.visible) this.updateExhaustFlow(now / 1000);
+    this.seatLayer.update(now, this.viewState?.seatLayer ?? false);
 
     if (this.cameraAnim) {
       const t = Math.min(1, (now - this.cameraAnim.start) / this.cameraAnim.duration);
@@ -1290,6 +1329,7 @@ export class SceneManager {
       }
     });
     for (const material of hazardMaterials) material.dispose();
+    this.seatLayer.dispose();
     this.skyBackdrop?.dispose();
     this.scene.environment?.dispose();
     this.renderer.dispose();

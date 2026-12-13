@@ -138,6 +138,12 @@ export function RenderSettingsDialog({ onClose }: { onClose: () => void }) {
           testId="settings-exhaust-layer"
         />
         <Toggle
+          label="Passenger seat layout"
+          checked={view.seatLayer}
+          onChange={(next) => setView({ seatLayer: next })}
+          testId="settings-seat-layer"
+        />
+        <Toggle
           label="Snap to connection points"
           checked={view.snap}
           onChange={(next) => setView({ snap: next })}
@@ -177,6 +183,10 @@ export function RenderSettingsDialog({ onClose }: { onClose: () => void }) {
           <span>
             <i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-blue-600 align-middle" />
             Hydraulic reservoirs
+          </span>
+          <span>
+            <i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-[#1d4cc9] align-middle" />
+            Seats layout (3-3)
           </span>
         </div>
         <p className="mt-2 text-[10px] leading-relaxed text-fg-faint">

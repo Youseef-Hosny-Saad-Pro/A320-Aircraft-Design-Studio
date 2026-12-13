@@ -221,6 +221,19 @@ export default function Viewport({ onOpenAdd }: { onOpenAdd: () => void }) {
             >
               Exhaust
             </button>
+            <button
+              type="button"
+              onClick={() => setView({ seatLayer: !view.seatLayer })}
+              aria-pressed={view.seatLayer}
+              data-testid="toggle-seat-layer"
+              className={`shrink-0 rounded border px-1.5 py-1 font-mono text-[9px] tracking-wide transition-colors ${
+                view.seatLayer
+                  ? "border-sky-300/65 bg-sky-400/25 text-sky-100"
+                  : "border-transparent text-slate-200 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              Seats
+            </button>
             {view.exhaustLayer ? (
               <button
                 type="button"

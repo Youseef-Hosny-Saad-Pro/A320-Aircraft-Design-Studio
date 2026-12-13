@@ -43,6 +43,7 @@ const initialView: ViewState = {
   fuelLayer: false,
   hazardLayer: false,
   exhaustLayer: false,
+  seatLayer: false,
   gizmoMode: "translate",
   snap: true,
   cameraView: "Isometric",
